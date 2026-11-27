@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f3ed">
+<title>오늘 저녁, 뭐 먹지?</title>
+<style>
+:root{--ink:#22231f;--muted:#777970;--paper:#f6f3ed;--card:#fffefa;--line:#e7e2d9;--green:#315c46;--green2:#e7eee8;--orange:#da774c;--shadow:0 18px 50px #31281912}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font-family:Inter,"Pretendard","Noto Sans KR",system-ui,sans-serif}button,input{font:inherit}button{cursor:pointer}
+.wrap{max-width:1100px;margin:auto;padding:34px 28px 64px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:58px}.brand{font-size:14px;font-weight:800;letter-spacing:.13em}.brand span{color:var(--orange)}.nav{display:flex;gap:8px}.nav button,.pill{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:999px;padding:10px 16px;font-weight:650}.nav button.active{background:var(--ink);border-color:var(--ink);color:white}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:42px;align-items:end;margin-bottom:30px}.eyebrow{color:var(--green);font-size:12px;font-weight:800;letter-spacing:.15em;text-transform:uppercase}.hero h1{font-size:clamp(38px,6vw,68px);line-height:1.04;letter-spacing:-.065em;margin:14px 0 18px;max-width:650px}.hero p{color:var(--muted);line-height:1.7;margin:0;max-width:530px}.date-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px 22px;box-shadow:var(--shadow)}.date-row{display:flex;gap:16px}.date-row label{display:flex;flex:1;flex-direction:column;gap:8px;color:var(--muted);font-size:12px;font-weight:700}.date-row input{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:11px;color:var(--ink)}
+.controls{display:flex;align-items:center;gap:10px;margin:30px 0 22px;flex-wrap:wrap}.controls .label{font-size:12px;color:var(--muted);font-weight:700;margin-right:2px}.pill.selected{background:var(--green2);border-color:#b9c9bd;color:var(--green)}.grow{flex:1}.pick{background:var(--green);border:0;border-radius:13px;color:white;font-weight:800;padding:13px 20px;box-shadow:0 8px 22px #315c4626}.pick:hover{background:#254b39;transform:translateY(-1px)}
+.meta{display:flex;align-items:center;justify-content:space-between;margin:26px 0 14px;color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.dish{position:relative;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:21px;min-height:220px;display:flex;flex-direction:column;box-shadow:var(--shadow);animation:appear .35s both}.dish:nth-child(2){animation-delay:.05s}.dish:nth-child(3){animation-delay:.1s}@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}.dish-top{display:flex;justify-content:space-between;align-items:flex-start}.dish-emoji{font-size:32px;background:#f4f0e7;width:58px;height:58px;border-radius:17px;display:grid;place-items:center}.heart{border:1px solid var(--line);background:white;width:38px;height:38px;border-radius:50%;font-size:18px;color:#aaa}.heart.saved{color:#c85548;border-color:#efc8bf;background:#fff7f4}.dish h2{font-size:21px;letter-spacing:-.04em;margin:18px 0 6px}.dish p{font-size:13px;color:var(--muted);margin:0;line-height:1.55}.tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:14px}.tag{font-size:11px;color:#686b62;background:#f1efe9;border-radius:999px;padding:5px 9px}.dish-actions{display:flex;gap:8px;margin-top:auto;padding-top:18px}.dish-actions a,.dish-actions button{flex:1;text-align:center;text-decoration:none;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:12px;font-weight:700;color:var(--ink);background:white}.dish-actions a:hover,.dish-actions button:hover{border-color:#b8c7bb;color:var(--green)}
+.empty{grid-column:1/-1;padding:56px 20px;text-align:center;border:1px dashed #d8d2c8;border-radius:20px;color:var(--muted)}.empty strong{display:block;color:var(--ink);margin-bottom:8px}.foot{margin-top:38px;color:#98998f;font-size:11px;text-align:center}
+@media(max-width:760px){.wrap{padding:22px 16px 44px}.top{margin-bottom:40px}.hero{grid-template-columns:1fr;gap:22px}.grid{grid-template-columns:1fr}.dish{min-height:200px}.controls{gap:8px}.controls .grow{flex-basis:100%}.pick{width:100%}.nav button{padding:9px 12px}.date-row{gap:9px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<div class="brand">DINNER<span>·</span>NOTE</div>
+<nav class="nav" aria-label="메뉴">
+<button id="tabDiscover" class="active" type="button">오늘 추천</button>
+<button id="tabSaved" type="button">기억한 메뉴 <span id="savedCount">0</span></button>
+</nav>
+</header>
+<main>
+<section class="hero">
+<div><div class="eyebrow">A small answer to “what should I eat?”</div><h1>오늘 저녁,<br>뭐 먹지?</h1><p>날짜와 시간을 따로 정하고, 지금 기분에 맞는 메뉴를 골라봐요. 마음에 든 메뉴는 기억해둘 수 있어요.</p></div>
+<div class="date-card"><div class="date-row">
+<label>날짜<input id="dateInput" type="date"></label>
+<label>시간<input id="timeInput" type="time"></label>
+</div></div>
+</section>
+<section id="discover">
+<div class="controls" aria-label="추천 조건">
+<span class="label">먹고 싶은 종류</span>
+<button class="pill selected" data-kind="전체" type="button">전체</button>
+<button class="pill" data-kind="한식" type="button">한식</button>
+<button class="pill" data-kind="일식" type="button">일식</button>
+<button class="pill" data-kind="중식" type="button">중식</button>
+<button class="pill" data-kind="양식" type="button">양식</button>
+<span class="grow"></span><button class="pick" id="pickBtn" type="button">메뉴 다시 뽑기 ↗</button>
+</div>
+<div class="meta"><span id="contextLine"></span><span id="resultCount"></span></div>
+<div id="dishGrid" class="grid"></div>
+</section>
+<section id="saved" hidden>
+<div class="meta"><span>다음에 먹고 싶은 메뉴를 모아뒀어요.</span><span id="savedMeta"></span></div>
+<div id="savedGrid" class="grid"></div>
+</section>
+</main>
+<footer class="foot">메뉴 선택은 이 기기 안에 저장됩니다. 로그인이나 별도 서버 연결은 필요하지 않아요.</footer>
+</div>
+<script>
+const dishes=[
+ {name:"김치찌개",kind:"한식",emoji:"🍲",desc:"잘 익은 김치와 두부를 넣고 보글보글 끓인 든든한 한 끼",tags:["얼큰한","밥이랑"],moods:["따뜻한","든든한"]},
+ {name:"제육볶음",kind:"한식",emoji:"🥘",desc:"매콤달콤하게 볶아낸 돼지고기와 따뜻한 밥",tags:["매콤한","든든한"],moods:["매콤한","든든한"]},
+ {name:"비빔밥",kind:"한식",emoji:"🍚",desc:"여러 가지 나물과 고추장을 한 그릇에 슥슥",tags:["산뜻한","균형 잡힌"],moods:["가벼운","산뜻한"]},
+ {name:"순두부찌개",kind:"한식",emoji:"🍜",desc:"부드러운 순두부와 칼칼한 국물로 속을 채우는 메뉴",tags:["얼큰한","따뜻한"],moods:["따뜻한","매콤한"]},
+ {name:"돈카츠",kind:"일식",emoji:"🍛",desc:"바삭한 튀김옷과 촉촉한 고기, 소스는 취향대로",tags:["바삭한","든든한"],moods:["든든한"]},
+ {name:"연어 덮밥",kind:"일식",emoji:"🍣",desc:"신선한 연어와 밥을 가볍게 즐기는 한 그릇",tags:["담백한","산뜻한"],moods:["가벼운","산뜻한"]},
+ {name:"라멘",kind:"일식",emoji:"🍜",desc:"진한 국물과 쫄깃한 면으로 따뜻하게 마무리",tags:["따뜻한","진한 맛"],moods:["따뜻한","든든한"]},
+ {name:"마파두부",kind:"중식",emoji:"🌶️",desc:"부드러운 두부에 매콤한 소스를 더한 밥도둑",tags:["매콤한","밥이랑"],moods:["매콤한","든든한"]},
+ {name:"짜장면",kind:"중식",emoji:"🥢",desc:"달큰하고 고소한 춘장 소스를 면에 듬뿍",tags:["고소한","편안한"],moods:["든든한"]},
+ {name:"마라탕",kind:"중식",emoji:"🔥",desc:"맵기와 재료를 직접 고르는 얼얼한 국물 요리",tags:["얼얼한","취향대로"],moods:["매콤한"]},
+ {name:"토마토 파스타",kind:"양식",emoji:"🍝",desc:"산뜻한 토마토 소스와 허브 향을 가볍게",tags:["산뜻한","가벼운"],moods:["가벼운","산뜻한"]},
+ {name:"치킨 샐러드",kind:"양식",emoji:"🥗",desc:"구운 치킨과 채소를 곁들인 부담 적은 한 접시",tags:["가벼운","단백질"],moods:["가벼운"]},
+ {name:"버섯 크림 리조또",kind:"양식",emoji:"🍄",desc:"고소한 크림과 버섯 향이 어울리는 따뜻한 메뉴",tags:["부드러운","따뜻한"],moods:["따뜻한","든든한"]},
+ {name:"수제 버거",kind:"양식",emoji:"🍔",desc:"패티와 채소를 취향대로 골라 먹는 클래식",tags:["든든한","간편한"],moods:["든든한"]}
+];
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const savedKey="dinner-note-saved-v1";let saved=new Set(JSON.parse(localStorage.getItem(savedKey)||"[]"));let kind="전체";let shown=[];
+const dateInput=$("#dateInput"),timeInput=$("#timeInput");
+const pad=n=>String(n).padStart(2,"0");
+const now=new Date();dateInput.value=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());timeInput.value=pad(now.getHours())+":"+pad(now.getMinutes());
+function remember(){localStorage.setItem(savedKey,JSON.stringify([...saved]));$("#savedCount").textContent=saved.size}
+function context(){const d=dateInput.value?new Date(dateInput.value+"T00:00:00"):null;const dateText=d?new Intl.DateTimeFormat("ko-KR",{month:"long",day:"numeric",weekday:"short"}).format(d):"날짜 미정";const t=timeInput.value||"시간 미정";$("#contextLine").textContent=dateText+" · "+t+" 기준 추천";$("#resultCount").textContent=shown.length+"가지 메뉴"}
+function card(item){const isSaved=saved.has(item.name);const search=encodeURIComponent(item.name+" 맛집");return `<article class="dish"><div class="dish-top"><div class="dish-emoji" aria-hidden="true">${item.emoji}</div><button class="heart ${isSaved?"saved":""}" data-save="${item.name}" type="button" aria-label="${isSaved?"기억한 메뉴에서 제거":"메뉴 기억하기"}">${isSaved?"♥":"♡"}</button></div><h2>${item.name}</h2><p>${item.desc}</p><div class="tags"><span class="tag">${item.kind}</span>${item.tags.map(t=>`<span class="tag">${t}</span>`).join("")}</div><div class="dish-actions"><a href="https://www.google.com/search?q=${search}" target="_blank" rel="noopener noreferrer">Google에서 찾아보기 ↗</a><button data-save="${item.name}" type="button">${isSaved?"기억 취소":"기억하기"}</button></div></article>`}
+function render(){let pool=dishes.filter(x=>kind==="전체"||x.kind===kind);pool=[...pool].sort(()=>Math.random()-.5);shown=pool.slice(0,3);$("#dishGrid").innerHTML=shown.map(card).join("");context();$("#savedGrid").innerHTML=dishes.filter(x=>saved.has(x.name)).map(card).join("")||'<div class="empty"><strong>아직 기억한 메뉴가 없어요.</strong>마음에 드는 메뉴의 하트를 눌러 모아두세요.</div>';$("#savedMeta").textContent=saved.size+"개 저장";remember()}
+function tab(which){const isSaved=which==="saved";$("#discover").hidden=isSaved;$("#saved").hidden=!isSaved;$("#tabDiscover").classList.toggle("active",!isSaved);$("#tabSaved").classList.toggle("active",isSaved)}
+$$(".pill").forEach(b=>b.addEventListener("click",()=>{$$(".pill").forEach(x=>x.classList.remove("selected"));b.classList.add("selected");kind=b.dataset.kind;render()}));
+$("#pickBtn").addEventListener("click",render);$("#tabDiscover").addEventListener("click",()=>tab("discover"));$("#tabSaved").addEventListener("click",()=>{tab("saved");render()});
+document.addEventListener("click",e=>{const b=e.target.closest("[data-save]");if(!b)return;const name=b.dataset.save;saved.has(name)?saved.delete(name):saved.add(name);render()});
+dateInput.addEventListener("change",context);timeInput.addEventListener("change",context);
+render();
+</script>
+</body>
+</html>
