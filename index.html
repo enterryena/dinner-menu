@@ -106,8 +106,8 @@ function drawPinballScene(c,t,ball,cam,alpha){
 }
 function drawRouletteScene(c,t,cam,alpha){if(alpha<=0)return;const ball=rouletteState(t),cx=627,cy=627;
  c.save();c.globalAlpha=alpha;const bg=c.createRadialGradient(280,320,60,280,350,410);bg.addColorStop(0,'#51351b');bg.addColorStop(.45,'#211612');bg.addColorStop(1,'#08090b');c.fillStyle=bg;c.fillRect(0,0,INTRO_W,INTRO_H);
- c.translate(INTRO_W/2,INTRO_H/2);c.scale(cam.z,cam.z);c.translate(-cx,-cy);
  const sh=rouletteShadowLayer.getContext('2d');sh.setTransform(1,0,0,1,0,0);sh.clearRect(0,0,INTRO_W,INTRO_H);sh.save();sh.translate(INTRO_W/2,INTRO_H/2);sh.scale(cam.z,cam.z);sh.translate(-cx,-cy);sh.shadowColor='rgba(0,0,0,.78)';sh.shadowBlur=48;sh.shadowOffsetY=28;sh.fillStyle='rgba(7,5,3,.62)';sh.beginPath();sh.ellipse(cx,cy,574,574,0,0,Math.PI*2);sh.fill();sh.shadowBlur=15;sh.shadowOffsetY=7;sh.fillStyle='rgba(0,0,0,.35)';sh.beginPath();sh.ellipse(cx,cy,520,520,0,0,Math.PI*2);sh.fill();sh.restore();c.drawImage(rouletteShadowLayer,0,0);
+ c.translate(INTRO_W/2,INTRO_H/2);c.scale(cam.z,cam.z);c.translate(-cx,-cy);
  const wheelProgress=clamp01((t-5.16)/(9.02-5.16)),wheelTurn=2*Math.PI*11.5*(1-Math.pow(1-wheelProgress,2.6));
  c.save();c.translate(cx,cy);c.rotate(-wheelTurn);
  let rim=c.createRadialGradient(0,-470,20,0,0,585);rim.addColorStop(0,'#d8b365');rim.addColorStop(.24,'#fff0b1');rim.addColorStop(.42,'#8f6429');rim.addColorStop(.58,'#33241a');rim.addColorStop(.8,'#c29b52');rim.addColorStop(1,'#3b2717');
