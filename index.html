@@ -69,8 +69,8 @@ function pinballState(t){
  let hitId=-1,impact=0;for(const item of pinballSegments){if(item.hit<0)continue;const q=Math.max(0,1-Math.abs(t-item.t1)/.105);if(q>impact){impact=q;hitId=item.hit}}
  return{x:p.x,y:p.y,vx:v.x,vy:v.y,mode:1,drop:0,hitId,impact}
 }
-function rouletteState(t){const cx=627,cy=627;if(t<ROULETTE_ROLL_START){const q=clamp01((t-5.02)/.46);return{x:cx+3*Math.sin(q*Math.PI),y:cy-570+q*58,angle:-Math.PI/2,radius:510,drop:q,roll:0}}const p=clamp01((t-ROULETTE_ROLL_START)/(ROULETTE_STOP-ROULETTE_ROLL_START)),slow=1-Math.pow(1-p,2.6),angle=-Math.PI/2+Math.PI*5.4*slow,radius=510-92*easeOut((t-6.4)/1.55);return{x:cx+Math.cos(angle)*radius,y:cy+Math.sin(angle)*radius,angle,radius,drop:1,roll:p}}
-function pinballCamera(){return{x:280,y:350,z:.92,yaw:0}}
+function rouletteState(t){const cx=627,cy=627;if(t<ROULETTE_ROLL_START){const q=clamp01((t-5.02)/.46);return{x:cx+3*Math.sin(q*Math.PI),y:cy-570+q*58,angle:-Math.PI/2,radius:510,drop:q,roll:0}}const p=clamp01((t-ROULETTE_ROLL_START)/(ROULETTE_STOP-ROULETTE_ROLL_START)),slow=1-Math.pow(1-p,2.35),angle=-Math.PI/2+Math.PI*2*8.5*slow,fall=easeOut((t-8.12)/.82),radius=510-58*fall;return{x:cx+Math.cos(angle)*radius,y:cy+Math.sin(angle)*radius,angle,radius,drop:1,roll:p}}
+function pinballCamera(){return{x:280,y:350,z:1,yaw:0}}
 function rouletteCamera(t){return{x:627,y:627,z:.32}}
 function mixBallColor(a,b,p){const A=[parseInt(a.slice(1,3),16),parseInt(a.slice(3,5),16),parseInt(a.slice(5,7),16)],B=[parseInt(b.slice(1,3),16),parseInt(b.slice(3,5),16),parseInt(b.slice(5,7),16)];return'rgb('+A.map((v,i)=>Math.round(v+(B[i]-v)*clamp01(p))).join(',')+')'}
 function ballEnvironment(x,y,scene){if(scene==='roulette'){const dx=x-627,dy=y-627,r=Math.hypot(dx,dy),gold=clamp01(.5+.32*Math.sin(Math.atan2(dy,dx)*4)+.18*(1-r/540)),center=clamp01(1-Math.abs(r-470)/115);return{warm:.34+gold*.46,green:.02+center*.08,cool:clamp01((r-500)/70)*.3,shadowX:2+dx/240,shadowY:7+dy/300,shadow:.42}}const lamps=[[207,139],[353,139],[168,262],[381,262]],near=Math.max(...lamps.map(([lx,ly])=>Math.exp(-((x-lx)**2+(y-ly)**2)/8500))),center=clamp01((y-200)/260)*clamp01((555-y)/145),rail=clamp01((x-470)/60),drain=clamp01((y-555)/110);return{warm:clamp01(.12+near*.76+drain*.16),green:clamp01(.08+center*.72),cool:clamp01(rail*.72),shadowX:2+(x-280)/190*2,shadowY:7+y/700*2,shadow:.38+drain*.18}}
@@ -94,7 +94,7 @@ function drawPinballScene(c,t,ball,cam,alpha){
  drawShooterGuard(c);
  const radius=ball.mode===0?10:13,tilt=Math.atan2(ball.vy,ball.vx);
  c.save();c.globalAlpha=.38;c.fillStyle='#020309';c.shadowColor='#000';c.shadowBlur=11;c.beginPath();c.ellipse(ball.x+5,ball.y+8,radius*1.1,radius*.5,tilt,0,Math.PI*2);c.fill();c.restore();
- drawIntroBall(c,ball.x,ball.y-ball.impact*3,radius*(1+ball.impact*.035),ball.mode===2?1-ball.drop*.96:1,tilt,'table');
+ drawIntroBall(c,ball.x,ball.y,radius,ball.mode===2?1-ball.drop*.96:1,tilt,'table');
  if(pinballArt.complete&&pinballArt.naturalWidth){
   if(ball.hitId>=0&&ball.impact>.22){const b=pinballBumpers[ball.hitId];c.save();c.beginPath();c.ellipse(b.x,b.y,b.r+4,b.r+4,0,0,Math.PI*2);c.clip();c.beginPath();c.rect(b.x-b.r-5,b.y+5,b.r*2+10,b.r);c.clip();c.drawImage(pinballArt,b.x-b.r-5,b.y-b.r-5,(b.r+5)*2,(b.r+5)*2,b.x-b.r-5,b.y-b.r-5,(b.r+5)*2,(b.r+5)*2);c.restore()}
   if(ball.x>515){c.save();c.strokeStyle='rgba(215,203,176,.92)';c.lineWidth=5;c.shadowColor='rgba(248,196,101,.42)';c.shadowBlur=4;c.beginPath();c.moveTo(536,Math.max(0,ball.y-28));c.lineTo(536,Math.min(700,ball.y+28));c.stroke();c.restore()}
@@ -107,7 +107,7 @@ function drawRouletteScene(c,t,cam,alpha){if(alpha<=0)return;const ball=roulette
  c.save();c.globalAlpha=alpha;const bg=c.createRadialGradient(280,320,60,280,350,410);bg.addColorStop(0,'#51351b');bg.addColorStop(.45,'#211612');bg.addColorStop(1,'#08090b');c.fillStyle=bg;c.fillRect(0,0,INTRO_W,INTRO_H);
  c.translate(INTRO_W/2,INTRO_H/2);c.scale(cam.z,cam.z);c.translate(-cx,-cy);
  c.save();c.fillStyle='rgba(0,0,0,.68)';c.shadowColor='#000';c.shadowBlur=38;c.beginPath();c.ellipse(cx,cy+38,590,590,0,0,Math.PI*2);c.fill();c.restore();
- const wheelProgress=clamp01((t-5.16)/(8.9-5.16)),wheelTurn=2*Math.PI*3.4*(1-Math.pow(1-wheelProgress,2.8));
+ const wheelProgress=clamp01((t-5.16)/(9.02-5.16)),wheelTurn=2*Math.PI*11.5*(1-Math.pow(1-wheelProgress,2.6));
  c.save();c.translate(cx,cy);c.rotate(-wheelTurn);
  let rim=c.createRadialGradient(0,-470,20,0,0,585);rim.addColorStop(0,'#d8b365');rim.addColorStop(.24,'#fff0b1');rim.addColorStop(.42,'#8f6429');rim.addColorStop(.58,'#33241a');rim.addColorStop(.8,'#c29b52');rim.addColorStop(1,'#3b2717');
  c.fillStyle=rim;c.beginPath();c.arc(0,0,576,0,Math.PI*2);c.fill();
