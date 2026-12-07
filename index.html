@@ -55,8 +55,8 @@ const pinballSegments=[
  {t0:1.45,t1:2.22,p0:{x:353,y:139},p1:{x:340,y:94},p2:{x:226,y:94},p3:{x:207,y:139},hit:2},
  {t0:2.22,t1:3.10,p0:{x:207,y:139},p1:{x:220,y:181},p2:{x:342,y:216},p3:{x:381,y:262},hit:0},
  {t0:3.10,t1:3.93,p0:{x:381,y:262},p1:{x:316,y:225},p2:{x:217,y:229},p3:{x:168,y:262},hit:1},
- {t0:3.93,t1:4.76,p0:{x:168,y:262},p1:{x:113,y:350},p2:{x:164,y:520},p3:{x:222,y:581},hit:-1},
- {t0:4.76,t1:PINBALL_DRAIN,p0:{x:222,y:581},p1:{x:247,y:550},p2:{x:310,y:565},p3:{x:280,y:607},hit:-1}
+ {t0:3.93,t1:4.76,p0:{x:168,y:262},p1:{x:113,y:332},p2:{x:164,y:486},p3:{x:222,y:548},hit:-1},
+ {t0:4.76,t1:PINBALL_DRAIN,p0:{x:222,y:548},p1:{x:247,y:524},p2:{x:310,y:565},p3:{x:280,y:607},hit:-1}
 ];
 let introFrame=0,introStarted=0,introCanvasSize='',introReplayTimer=0,introCompletionResolve=null;
 const clamp01=x=>Math.max(0,Math.min(1,x)),easeOut=x=>{x=clamp01(x);return 1-Math.pow(1-x,3)},lerp=(a,b,p)=>a+(b-a)*clamp01(p);
@@ -79,7 +79,7 @@ function drawIntroBall(c,x,y,r,alpha,angle,scene='table'){const env=ballEnvironm
  const g=c.createRadialGradient(x-r*.34,y-r*.38,r*.03,x,y,r);g.addColorStop(0,mixBallColor('#fff0bd','#fff6dc',env.warm*.45));g.addColorStop(.12,mixBallColor('#d7c49d','#edbd69',env.warm));g.addColorStop(.34,mixBallColor('#afb7a8','#caa86d',env.warm*.72));g.addColorStop(.58,mixBallColor('#7b887b','#4c905e',env.green));g.addColorStop(.78,mixBallColor('#59685e','#304d39',env.green));g.addColorStop(.94,mixBallColor('#3d4842','#26384a',env.cool));g.addColorStop(1,'#29342e');c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
  c.save();c.translate(x,y);c.rotate(angle);c.fillStyle='rgba(255,193,91,'+(.08+env.warm*.2)+')';c.beginPath();c.ellipse(-r*.28,-r*.58,r*.42,r*.12,0,0,Math.PI*2);c.fill();c.fillStyle='rgba(47,91,62,'+(.08+env.green*.34)+')';c.beginPath();c.ellipse(r*.32,r*.49,r*.42,r*.16,0,0,Math.PI*2);c.fill();if(env.cool>.12){c.fillStyle='rgba(160,190,211,'+(env.cool*.22)+')';c.beginPath();c.ellipse(r*.45,-r*.1,r*.12,r*.36,.35,0,Math.PI*2);c.fill()}c.restore();
  c.strokeStyle=mixBallColor('#7f8a7e','#e3b85e',env.warm*.55);c.globalAlpha*=.6;c.lineWidth=Math.max(.6,r*.04);c.beginPath();c.arc(x,y,r-.4,0,Math.PI*2);c.stroke();c.restore()}
-function drawPinballFlipper(c,side,pulse){const left=side==='left',pivotX=left?126:434,pivotY=614,dir=left?1:-1,base=.16,rotation=base+(left?-1:1)*pulse*.48;c.save();c.translate(pivotX,pivotY);c.scale(dir,1);c.rotate(rotation);c.globalAlpha=.98;
+function drawPinballFlipper(c,side,pulse){const left=side==='left',pivotX=left?126:434,pivotY=550,dir=left?1:-1,base=.16,rotation=base+(left?-1:1)*pulse*.48;c.save();c.translate(pivotX,pivotY);c.scale(dir,1);c.rotate(rotation);c.globalAlpha=.98;
  c.save();c.shadowColor='rgba(4,8,7,.62)';c.shadowBlur=8;c.shadowOffsetY=10;c.fillStyle='#47271f';c.beginPath();c.ellipse(0,5,17,15,0,0,Math.PI*2);c.fill();c.restore();
  const g=c.createLinearGradient(0,-13,0,16);g.addColorStop(0,'#fff5d9');g.addColorStop(.16,'#f4d9a0');g.addColorStop(.45,'#cba76b');g.addColorStop(.72,'#795037');g.addColorStop(1,'#3f2923');
  c.shadowColor='rgba(255,178,63,'+(.22+pulse*.35)+')';c.shadowBlur=3+pulse*8;c.shadowOffsetY=7;
