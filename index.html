@@ -49,7 +49,6 @@ function render(){refreshCandidates();paintTagDirectory();observer.disconnect();
 const INTRO_W=560,INTRO_H=700,INTRO_SECONDS=10.0,PINBALL_LAUNCH=.65,PINBALL_DRAIN=5.18,ROULETTE_ROLL_START=5.62,ROULETTE_STOP=9.05,TITLE_START=9.28;
 const rouletteShadowLayer=document.createElement('canvas');rouletteShadowLayer.width=INTRO_W;rouletteShadowLayer.height=INTRO_H;
 const rouletteSurfaceLayer=document.createElement('canvas');rouletteSurfaceLayer.width=INTRO_W;rouletteSurfaceLayer.height=INTRO_H;
-const INTRO_BALL_SCREEN_RADIUS=10;
 const pinballArt=new Image();
 pinballArt.src='./assets/pinball-authentic.svg';
 const pinballBumpers=[{x:381,y:262,r:42},{x:168,y:262,r:42},{x:207,y:139,r:42},{x:353,y:139,r:42}];
@@ -95,7 +94,7 @@ function drawPinballScene(c,t,ball,cam,alpha){
  c.translate(INTRO_W/2,INTRO_H/2);c.rotate(-cam.yaw);c.scale(cam.z,cam.z);c.translate(-cam.x,-cam.y);
  if(pinballArt.complete&&pinballArt.naturalWidth)c.drawImage(pinballArt,0,0,560,700);else{c.fillStyle='#153a32';c.fillRect(0,0,560,700)}
  drawShooterGuard(c);
- const radius=INTRO_BALL_SCREEN_RADIUS,tilt=Math.atan2(ball.vy,ball.vx);
+ const radius=ball.mode===0?10:13,tilt=Math.atan2(ball.vy,ball.vx);
  c.save();c.globalAlpha=.38;c.fillStyle='#020309';c.shadowColor='#000';c.shadowBlur=11;c.beginPath();c.ellipse(ball.x+5,ball.y+8,radius*1.1,radius*.5,tilt,0,Math.PI*2);c.fill();c.restore();
  drawIntroBall(c,ball.x,ball.y,radius,ball.mode===2?1-ball.drop*.96:1,tilt,'table');
  if(pinballArt.complete&&pinballArt.naturalWidth){
@@ -106,7 +105,7 @@ function drawPinballScene(c,t,ball,cam,alpha){
  for(let i=0;i<pinballBumpers.length;i++){const b=pinballBumpers[i],p=ball.hitId===i?ball.impact:0;if(p>.025){c.save();c.globalAlpha=p*.72;c.strokeStyle='#ffe5a0';c.shadowColor='#dba34c';c.shadowBlur=9;c.lineWidth=3;c.beginPath();c.arc(b.x,b.y,b.r+3+p*4,0,Math.PI*2);c.stroke();c.restore()}}
  c.restore()
 }
-function drawRouletteScene(c,t,cam,alpha){if(alpha<=0)return;const ball=rouletteState(t),cx=627,cy=627,rouletteBallRadius=INTRO_BALL_SCREEN_RADIUS/cam.z;
+function drawRouletteScene(c,t,cam,alpha){if(alpha<=0)return;const ball=rouletteState(t),cx=627,cy=627;
  c.save();c.globalAlpha=alpha;const bg=c.createRadialGradient(280,320,60,280,350,410);bg.addColorStop(0,'#51351b');bg.addColorStop(.45,'#211612');bg.addColorStop(1,'#08090b');c.fillStyle=bg;c.fillRect(0,0,INTRO_W,INTRO_H);
  const sh=rouletteShadowLayer.getContext('2d');sh.setTransform(1,0,0,1,0,0);sh.clearRect(0,0,INTRO_W,INTRO_H);sh.save();sh.translate(INTRO_W/2,INTRO_H/2);sh.scale(cam.z,cam.z);sh.translate(-cx,-cy);sh.shadowColor='rgba(0,0,0,.78)';sh.shadowBlur=48;sh.shadowOffsetY=28;sh.fillStyle='rgba(7,5,3,.62)';sh.beginPath();sh.ellipse(cx,cy,574,574,0,0,Math.PI*2);sh.fill();sh.shadowBlur=15;sh.shadowOffsetY=7;sh.fillStyle='rgba(0,0,0,.35)';sh.beginPath();sh.ellipse(cx,cy,520,520,0,0,Math.PI*2);sh.fill();sh.restore();c.drawImage(rouletteShadowLayer,0,0);
  c.translate(INTRO_W/2,INTRO_H/2);c.scale(cam.z,cam.z);c.translate(-cx,-cy);
@@ -130,10 +129,10 @@ function drawRouletteScene(c,t,cam,alpha){if(alpha<=0)return;const ball=roulette
  const surf=rouletteSurfaceLayer.getContext('2d');surf.setTransform(1,0,0,1,0,0);surf.clearRect(0,0,INTRO_W,INTRO_H);surf.save();surf.translate(INTRO_W/2,INTRO_H/2);surf.scale(cam.z,cam.z);surf.translate(-cx,-cy);
  surf.save();surf.beginPath();surf.arc(cx,cy,576,0,Math.PI*2);surf.clip();const shade=surf.createRadialGradient(cx-205,cy-235,34,cx,cy,580);shade.addColorStop(0,'rgba(255,224,165,.12)');shade.addColorStop(.48,'rgba(18,13,8,0)');shade.addColorStop(.82,'rgba(7,5,4,.16)');shade.addColorStop(1,'rgba(0,0,0,.48)');surf.fillStyle=shade;surf.fillRect(cx-580,cy-580,1160,1160);surf.restore();
  surf.save();surf.shadowColor='rgba(0,0,0,.72)';surf.shadowBlur=18;surf.lineWidth=17;surf.strokeStyle='rgba(8,6,4,.38)';surf.beginPath();surf.arc(cx,cy,520,0,Math.PI*2);surf.stroke();surf.restore();
- const contact=ball.drop<1?ball.drop*.34:.42;surf.save();surf.globalAlpha=contact;surf.translate(ball.x,ball.y+8);surf.rotate(ball.angle);surf.scale(1.25,.6);surf.shadowColor='rgba(0,0,0,.9)';surf.shadowBlur=13;surf.fillStyle='rgba(0,0,0,.72)';surf.beginPath();surf.ellipse(0,0,rouletteBallRadius*.85,rouletteBallRadius*.28,0,0,Math.PI*2);surf.fill();surf.restore();surf.restore();
+ const contact=ball.drop<1?ball.drop*.34:.42;surf.save();surf.globalAlpha=contact;surf.translate(ball.x,ball.y+9);surf.rotate(ball.angle);surf.scale(1.55,.62);surf.shadowColor='rgba(0,0,0,.9)';surf.shadowBlur=13;surf.fillStyle='rgba(0,0,0,.72)';surf.beginPath();surf.ellipse(0,0,20,8,0,0,Math.PI*2);surf.fill();surf.restore();surf.restore();
  c.save();c.setTransform(1,0,0,1,0,0);c.drawImage(rouletteSurfaceLayer,0,0);c.restore();
- if(ball.drop<1){const q=easeOut(ball.drop);drawIntroBall(c,ball.x,ball.y,rouletteBallRadius,1,-Math.PI/2,'roulette');if(q>.3){c.save();c.globalAlpha=(q-.3)*.25;c.strokeStyle='#ffd174';c.lineWidth=3;c.beginPath();c.arc(cx,cy,520, -Math.PI/2-.1,-Math.PI/2+.1);c.stroke();c.restore()}}
- else{const glow=easeOut((t-ROULETTE_STOP)/.2);for(let i=2;i>=1;i--){const p=rouletteState(Math.max(ROULETTE_ROLL_START,t-i*.035));drawIntroBall(c,p.x,p.y,rouletteBallRadius*(1-i*.18),.025*i,p.angle,'roulette')}drawIntroBall(c,ball.x,ball.y,rouletteBallRadius,1,ball.angle,'roulette');
+ if(ball.drop<1){const q=easeOut(ball.drop);drawIntroBall(c,ball.x,ball.y,24,1,-Math.PI/2,'roulette');if(q>.3){c.save();c.globalAlpha=(q-.3)*.25;c.strokeStyle='#ffd174';c.lineWidth=3;c.beginPath();c.arc(cx,cy,520, -Math.PI/2-.1,-Math.PI/2+.1);c.stroke();c.restore()}}
+ else{const glow=easeOut((t-ROULETTE_STOP)/.2);for(let i=2;i>=1;i--){const p=rouletteState(Math.max(ROULETTE_ROLL_START,t-i*.035));drawIntroBall(c,p.x,p.y,Math.max(8,22-i*4),.025*i,p.angle,'roulette')}drawIntroBall(c,ball.x,ball.y,24,1,ball.angle,'roulette');
  if(glow>0){c.save();c.globalAlpha=glow*.5;c.strokeStyle='#f9d57d';c.lineWidth=4;c.shadowColor='#f2b64e';c.shadowBlur=10;c.beginPath();c.arc(ball.x,ball.y,31+glow*8,0,Math.PI*2);c.stroke();c.restore()}}
  c.restore()}
 function drawIntroVignette(c,t){const drop=easeOut((t-4.55)/.5),lift=1-easeOut((t-9.05)/.55),a=.82*drop*lift;const g=c.createRadialGradient(INTRO_W*.5,INTRO_H*.48,100,INTRO_W*.5,INTRO_H*.48,565);g.addColorStop(0,'rgba(3,2,8,0)');g.addColorStop(.36,'rgba(3,2,8,'+(a*.28)+')');g.addColorStop(1,'rgba(3,2,8,'+a+')');c.fillStyle=g;c.fillRect(0,0,INTRO_W,INTRO_H)}
