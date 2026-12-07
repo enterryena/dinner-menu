@@ -91,7 +91,7 @@ function drawPinballScene(c,t,ball,cam,alpha){
  if(pinballArt.complete&&pinballArt.naturalWidth){
   if(ball.hitId>=0&&ball.impact>.22){const b=pinballBumpers[ball.hitId],rr=b.r+9;c.save();c.beginPath();c.arc(b.x,b.y,rr,0,Math.PI*2);c.clip();c.drawImage(pinballArt,b.x-rr,b.y-rr,rr*2,rr*2,b.x-rr,b.y-rr,rr*2,rr*2);c.restore()}
   if(ball.x>515){const yy=Math.max(0,Math.min(668,ball.y-16));c.drawImage(pinballArt,536,yy,24,32,536,yy,24,32)}
-  if(ball.x>360&&ball.y>535){c.drawImage(pinballArt,360,535,200,130,360,535,200,130)}
+  if(ball.x>360&&ball.y>535){c.save();c.translate(434,614);c.rotate(-.50);c.beginPath();c.moveTo(-12,-12);c.lineTo(86,-12);c.quadraticCurveTo(108,-12,108,0);c.quadraticCurveTo(108,12,86,12);c.lineTo(-12,12);c.quadraticCurveTo(-22,12,-22,0);c.quadraticCurveTo(-22,-12,-12,-12);c.closePath();c.clip();c.drawImage(pinballArt,360,535,200,130,360,535,200,130);c.restore()}
  }
  const flick=easeOut((t-4.68)/.045)*(1-easeOut((t-4.80)/.20));drawPinballFlipper(c,'right',flick);drawPinballFlipper(c,'left',flick*.14);
  for(let i=0;i<pinballBumpers.length;i++){const b=pinballBumpers[i],p=ball.hitId===i?ball.impact:0;if(p>.025){c.save();c.globalAlpha=p*.72;c.strokeStyle='#ffe5a0';c.shadowColor='#dba34c';c.shadowBlur=9;c.lineWidth=3;c.beginPath();c.arc(b.x,b.y,b.r+3+p*4,0,Math.PI*2);c.stroke();c.restore()}}
