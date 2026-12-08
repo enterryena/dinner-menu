@@ -10,7 +10,7 @@ const W=360,H=540,stageSpecs=[{hp:3,speed:8},{hp:4,speed:10},{hp:5,speed:12}];
 const engine=Engine.create({enableSleeping:false,gravity:{x:0,y:1,scale:.001}});
 engine.positionIterations=8;engine.velocityIterations=6;
 const world=engine.world;
-let game=null,raf=0,last=0,leftHeld=false,rightHeld=false,catTaps={count:0,since:0};
+let game=null,raf=0,last=0,leftHeld=false,rightHeld=false;
 const bumpersSpec=[{x:92,y:160,r:18},{x:265,y:194,r:19},{x:178,y:270,r:20},{x:105,y:342,r:15},{x:255,y:342,r:15}];
 function seg(x1,y1,x2,y2,t,label){
  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
@@ -56,49 +56,39 @@ function startGame(){
  leftHeld=false;rightHeld=false;addTable();newMonster();last=0;updateHud('공 발사 · A/D 플리퍼 · 스페이스 발사');
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
-function openGame(){
- catTaps={count:0,since:0};
- if(dialog.open)return;
- dialog.showModal();startGame();
-}
-function registerCatTap(){
- const now=Date.now();
- if(!catTaps.since||now-catTaps.since>60000)catTaps={count:0,since:now};
- catTaps.count++;
- if(catTaps.count>=10)openGame();
-}
-$('loadingCat').addEventListener('click',registerCatTap);
-$('closePinball').addEventListener('click',()=>dialog.close());
-dialog.addEventListener('close',()=>{cancelAnimationFrame(raf);raf=0;game=null;leftHeld=false;rightHeld=false});
-$('eggLaunch').addEventListener('click',()=>{
- if(!game)return;
- if(game.ended){startGame();return}
- if(game.ball)return;
- game.ball=Bodies.circle(180,430,8,{label:'ball',friction:.001,frictionAir:.001,restitution:.82,density:.004});
- World.add(world,game.ball);
- Body.setVelocity(game.ball,{x:(Math.random()-.5)*1.6,y:-11.5});
- updateHud('공이 발사됐어. A/D 또는 플리퍼 버튼으로 몬스터를 맞혀!');
-});
-function holdButton(id,side){
- const el=$(id),set=v=>{if(side==='left')leftHeld=v;else rightHeld=v};
- el.addEventListener('pointerdown',e=>{e.preventDefault();set(true);try{el.setPointerCapture(e.pointerId)}catch{}});
- ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,()=>set(false)));
-}
-holdButton('eggLeft','left');holdButton('eggRight','right');
-document.addEventListener('keydown',e=>{
- if(!dialog.open)return;
- const k=e.key.toLowerCase();
- if(k==='a'){leftHeld=true;e.preventDefault()}
- if(k==='d'){rightHeld=true;e.preventDefault()}
- if(e.code==='Space'){e.preventDefault();if(!e.repeat)$('eggLaunch').click()}
-});
-document.addEventListener('keyup',e=>{
- const k=e.key.toLowerCase();
- if(k==='a')leftHeld=false;
- if(k==='d')rightHeld=false;
-});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){leftHeld=false;rightHeld=false}});
-Events.on(engine,'collisionStart',event=>{
+function openGame(){if(dialog.open)return;dialog.showModal();startGame()}
+ $('closePinball').addEventListener('click',()=>dialog.close());
+ dialog.addEventListener('close',()=>{cancelAnimationFrame(raf);raf=0;game=null;leftHeld=false;rightHeld=false});
+ function launch(){
+  if(!game)return;
+  if(game.ended){startGame();return}
+  if(game.ball)return;
+  game.ball=Bodies.circle(180,430,8,{label:'ball',friction:.001,frictionAir:.001,restitution:.82,density:.004});
+  World.add(world,game.ball);
+  Body.setVelocity(game.ball,{x:(Math.random()-.5)*1.6,y:-11.5});
+  updateHud('공이 발사됐어. A/D 플리퍼로 몬스터를 맞혀!');
+ }
+ $('eggLaunch').addEventListener('click',launch);
+ function bindHold(id,side){
+  const el=$(id),set=v=>{if(side==='left')leftHeld=v;else rightHeld=v};
+  el.addEventListener('pointerdown',e=>{e.preventDefault();set(true);try{el.setPointerCapture(e.pointerId)}catch{}});
+  ['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,()=>set(false)));
+ }
+ bindHold('eggLeft','left');bindHold('eggRight','right');
+ document.addEventListener('keydown',e=>{
+  if(!dialog.open)return;
+  const k=e.key.toLowerCase();
+  if(k==='a'){leftHeld=true;e.preventDefault()}
+  if(k==='d'){rightHeld=true;e.preventDefault()}
+  if(e.code==='Space'){e.preventDefault();if(!e.repeat)launch()}
+ });
+ document.addEventListener('keyup',e=>{
+  const k=e.key.toLowerCase();
+  if(k==='a')leftHeld=false;
+  if(k==='d')rightHeld=false;
+ });
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){leftHeld=false;rightHeld=false}});
+ Events.on(engine,'collisionStart',event=>{
  if(!game||!game.ball)return;
  for(const pair of event.pairs){
   const a=pair.bodyA,b=pair.bodyB,labels=[a.label,b.label];
@@ -186,25 +176,11 @@ function draw(){
  if(game.ended){ctx.fillStyle='#f6f3eddd';ctx.fillRect(24,210,312,105);ctx.fillStyle='#394337';ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillText(game.stage===3&&game.hp<=0?'STAGE CLEAR':'GAME OVER',180,253);ctx.font='12px system-ui';ctx.fillText('공 발사 버튼으로 다시 시작',180,278)}
 }
 function loadTapCount(){
- try{const d=JSON.parse(sessionStorage.getItem('dinnerCatEgg')||'null');if(d&&Date.now()-d.since<60000)return d.count}catch{}return 0
-}
-let savedTapCount=loadTapCount();
-$('loadingCat').addEventListener('click',()=>{
- savedTapCount++;sessionStorage.setItem('dinnerCatEgg',JSON.stringify({count:savedTapCount,since:Date.now()}));
- if(savedTapCount>=10){sessionStorage.removeItem('dinnerCatEgg');savedTapCount=0;openGame()}
-});
-$('eggLaunch').addEventListener('click',()=>{
- if(game&&game.ended){startGame();return}
- if(game&&!game.ball){game.ball=Bodies.circle(180,430,8,{label:'ball',friction:.001,frictionAir:.001,restitution:.82,density:.004});World.add(world,game.ball);Body.setVelocity(game.ball,{x:(Math.random()-.5)*1.6,y:-11.5});updateHud('공이 발사됐어. A/D 플리퍼로 몬스터를 맞혀!')}
-});
-function launch(){if(game&&game.ended)startGame();else if(game&&!game.ball)$('eggLaunch').click()}
-function openGame(){if(dialog.open)return;dialog.showModal();startGame()}
-function startGame(){World.clear(world,false);Engine.clear(engine);game={stage:1,lives:3,score:0,hp:stageSpecs[0].hp,elapsed:0,monster:null,monsterX:180,monsterY:66,ball:null,ended:false,lastMonsterHit:0,pendingMonsterHits:0,bumpers:[],walls:[],flippers:[]};leftHeld=false;rightHeld=false;addTable();newMonster();last=0;updateHud('공 발사 · A/D 플리퍼 · 스페이스 발사');cancelAnimationFrame(raf);raf=requestAnimationFrame(tick)}
-function bindHold(id,side){const el=$(id),set=v=>{if(side==='left')leftHeld=v;else rightHeld=v};el.addEventListener('pointerdown',e=>{e.preventDefault();set(true);try{el.setPointerCapture(e.pointerId)}catch{}});['pointerup','pointercancel','lostpointercapture'].forEach(n=>el.addEventListener(n,()=>set(false)))}
-bindHold('eggLeft','left');bindHold('eggRight','right');
-document.addEventListener('keydown',e=>{if(!dialog.open)return;const k=e.key.toLowerCase();if(k==='a'){leftHeld=true;e.preventDefault()}if(k==='d'){rightHeld=true;e.preventDefault()}if(e.code==='Space'){e.preventDefault();if(!e.repeat)launch()}});
-document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='a')leftHeld=false;if(k==='d')rightHeld=false});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){leftHeld=false;rightHeld=false}});
-$('closePinball').addEventListener('click',()=>dialog.close());
-dialog.addEventListener('close',()=>{cancelAnimationFrame(raf);raf=0;game=null;leftHeld=false;rightHeld=false});
-})();
+  try{const d=JSON.parse(sessionStorage.getItem('dinnerCatEgg')||'null');if(d&&Date.now()-d.since<60000)return d.count}catch{}return 0
+ }
+ let savedTapCount=loadTapCount();
+ $('loadingCat').addEventListener('click',()=>{
+  savedTapCount++;sessionStorage.setItem('dinnerCatEgg',JSON.stringify({count:savedTapCount,since:Date.now()}));
+  if(savedTapCount>=10){sessionStorage.removeItem('dinnerCatEgg');savedTapCount=0;openGame()}
+ });
+ })();
