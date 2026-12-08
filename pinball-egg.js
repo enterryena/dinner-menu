@@ -2,7 +2,7 @@
 'use strict';
 const M=window.Matter;
 if(!M)return;
-const {Engine,World,Bodies,Body,Events}=M;
+const {Engine,World,Bodies,Body,Events,Query}=M;
 const $=id=>document.getElementById(id);
 const dialog=$('pinballEgg'),canvas=$('pinballCanvas'),ctx=canvas.getContext('2d');
 if(!dialog||!canvas)return;
@@ -115,13 +115,6 @@ function openGame(){if(dialog.open)return;dialog.showModal();startGame()}
     $('eggScore').textContent=game.score+'점';
    }
    if(labels.includes('ball')&&labels.includes('monster')&&performance.now()-game.lastMonsterHit>260){game.pendingMonsterHits++;game.lastMonsterHit=performance.now()}
-   if(labels.includes('ball')&&(labels.includes('flipper-left')||labels.includes('flipper-right'))){
-    const flipper=game.flippers.find(f=>labels.includes(f.body.label));
-    if(flipper&&(flipper.side==='left'?leftHeld:rightHeld)){
-     const horizontal=flipper.side==='left'?3.4:-3.4;
-     Body.setVelocity(game.ball,{x:game.ball.velocity.x+horizontal,y:-Math.max(11,Math.abs(game.ball.velocity.y)+3)});
-    }
-   }
   }
  });
  function moveFlipper(f,held,dt){
@@ -160,6 +153,15 @@ function tick(now){
   Engine.update(engine,dt*1000);
   if(game.ball&&game.ball.inShooterLane&&game.ball.position.y<77){game.ball.inShooterLane=false;Body.setVelocity(game.ball,{x:-5.5,y:Math.min(game.ball.velocity.y,-8)});}
   game.plungerPull=Math.max(0,game.plungerPull-dt*4.5);
+  if(game.ball){
+   for(const f of game.flippers){
+    const held=f.side==='left'?leftHeld:rightHeld,key='flipAt'+f.side;
+    if(held&&Query.collides(game.ball,[f.body]).length&&now-(game.ball[key]||0)>240){
+     game.ball[key]=now;
+     Body.setVelocity(game.ball,{x:game.ball.velocity.x+(f.side==='left'?3.4:-3.4),y:-Math.max(11,Math.abs(game.ball.velocity.y)+3)});
+    }
+   }
+  }
   damageMonster();
   if(game.ball){
    if(game.ball.position.y>548||game.ball.position.x<0||game.ball.position.x>W)loseLife('공을 놓쳤어.');
