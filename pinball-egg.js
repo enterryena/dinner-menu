@@ -158,6 +158,8 @@ function tick(now){
   game.monsterY+=stageSpecs[game.stage-1].speed*dt;
   Body.setPosition(game.monster,{x:game.monsterX,y:game.monsterY});
   Engine.update(engine,dt*1000);
+  if(game.ball&&game.ball.inShooterLane&&game.ball.position.y<77){game.ball.inShooterLane=false;Body.setVelocity(game.ball,{x:-5.5,y:Math.min(game.ball.velocity.y,-8)});}
+  game.plungerPull=Math.max(0,game.plungerPull-dt*4.5);
   damageMonster();
   if(game.ball){
    if(game.ball.position.y>548||game.ball.position.x<0||game.ball.position.x>W)loseLife('공을 놓쳤어.');
