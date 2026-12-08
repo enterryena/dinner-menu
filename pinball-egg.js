@@ -63,8 +63,8 @@ function updateHud(text){
 }
 function startGame(){
  World.clear(world,false);Engine.clear(engine);
- game={stage:1,lives:3,score:0,hp:stageSpecs[0].hp,elapsed:0,monster:null,monsterX:180,monsterY:66,ball:null,ended:false,lastMonsterHit:0,pendingMonsterHits:0,bumpers:[],walls:[],flippers:[]};
- leftHeld=false;rightHeld=false;addTable();newMonster();last=0;updateHud('공 발사 · A/D 플리퍼 · 스페이스 발사');
+ game={stage:1,lives:3,score:0,hp:stageSpecs[0].hp,elapsed:0,monster:null,monsterX:180,monsterY:66,ball:null,ended:false,lastMonsterHit:0,pendingMonsterHits:0,bumpers:[],walls:[],flippers:[],plungerPull:0,bumperFlash:new Map()};
+ leftHeld=false;rightHeld=false;addTable();newMonster();last=0;updateHud('오른쪽 슈터 레인에 공이 대기 중 · A/D 플리퍼 · 스페이스 발사');
  cancelAnimationFrame(raf);raf=requestAnimationFrame(tick);
 }
 function openGame(){if(dialog.open)return;dialog.showModal();startGame()}
@@ -74,10 +74,12 @@ function openGame(){if(dialog.open)return;dialog.showModal();startGame()}
   if(!game)return;
   if(game.ended){startGame();return}
   if(game.ball)return;
-  game.ball=Bodies.circle(180,430,8,{label:'ball',friction:.001,frictionAir:.001,restitution:.82,density:.004});
+  game.ball=Bodies.circle(321,448,8,{label:'ball',friction:.001,frictionAir:.0005,restitution:.78,density:.004});
+  game.ball.inShooterLane=true;
+  game.plungerPull=1;
   World.add(world,game.ball);
-  Body.setVelocity(game.ball,{x:(Math.random()-.5)*1.6,y:-11.5});
-  updateHud('공이 발사됐어. A/D 플리퍼로 몬스터를 맞혀!');
+  Body.setVelocity(game.ball,{x:0,y:-15});
+  updateHud('플런저 발사! A/D 플리퍼로 공을 살려 몬스터를 맞혀.');
  }
  $('eggLaunch').addEventListener('click',launch);
  function bindHold(id,side){
@@ -100,14 +102,29 @@ function openGame(){if(dialog.open)return;dialog.showModal();startGame()}
  });
  document.addEventListener('visibilitychange',()=>{if(document.hidden){leftHeld=false;rightHeld=false}});
  Events.on(engine,'collisionStart',event=>{
- if(!game||!game.ball)return;
- for(const pair of event.pairs){
-  const a=pair.bodyA,b=pair.bodyB,labels=[a.label,b.label];
-  if(labels.includes('ball')&&labels.includes('bumper')){game.score+=10;$('eggScore').textContent=game.score+'점'}
-  if(labels.includes('ball')&&labels.includes('monster')&&performance.now()-game.lastMonsterHit>260){game.pendingMonsterHits++;game.lastMonsterHit=performance.now()}
- }
-});
-function moveFlipper(f,held,dt){
+  if(!game||!game.ball)return;
+  for(const pair of event.pairs){
+   const a=pair.bodyA,b=pair.bodyB,labels=[a.label,b.label];
+   if(labels.includes('ball')&&labels.includes('bumper')){
+    const bumper=labels[0]==='bumper'?a:b;
+    let dx=game.ball.position.x-bumper.position.x,dy=game.ball.position.y-bumper.position.y;
+    const mag=Math.hypot(dx,dy)||1,nx=dx/mag,ny=dy/mag;
+    Body.setVelocity(game.ball,{x:nx*12.5,y:ny*12.5});
+    game.score+=25;
+    game.bumperFlash.set(bumper,performance.now()+150);
+    $('eggScore').textContent=game.score+'점';
+   }
+   if(labels.includes('ball')&&labels.includes('monster')&&performance.now()-game.lastMonsterHit>260){game.pendingMonsterHits++;game.lastMonsterHit=performance.now()}
+   if(labels.includes('ball')&&(labels.includes('flipper-left')||labels.includes('flipper-right'))){
+    const flipper=game.flippers.find(f=>labels.includes(f.body.label));
+    if(flipper&&(flipper.side==='left'?leftHeld:rightHeld)){
+     const horizontal=flipper.side==='left'?3.4:-3.4;
+     Body.setVelocity(game.ball,{x:game.ball.velocity.x+horizontal,y:-Math.max(11,Math.abs(game.ball.velocity.y)+3)});
+    }
+   }
+  }
+ });
+ function moveFlipper(f,held,dt){
  const target=held?f.active:f.rest,diff=target-f.angle,step=Math.sign(diff)*Math.min(Math.abs(diff),8*dt);
  if(step){f.angle+=step;const cx=f.pivot.x+Math.cos(f.angle)*f.len/2,cy=f.pivot.y+Math.sin(f.angle)*f.len/2;Body.setPosition(f.body,{x:cx,y:cy});Body.setAngle(f.body,f.angle)}
 }
