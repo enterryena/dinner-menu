@@ -2,7 +2,7 @@
 'use strict';
 const M=window.Matter;
 if(!M)return;
-const {Engine,World,Bodies,Body,Events,Query}=M;
+const {Engine,World,Bodies,Body,Events}=M;
 const $=id=>document.getElementById(id);
 const dialog=$('pinballEgg'),canvas=$('pinballCanvas'),ctx=canvas.getContext('2d');
 if(!dialog||!canvas)return;
@@ -160,14 +160,6 @@ function tick(now){
   Engine.update(engine,dt*1000);
   damageMonster();
   if(game.ball){
-   for(const f of game.flippers){
-    if((f.side==='left'?leftHeld:rightHeld)&&Query.collides(game.ball,[f.body]).length){
-     if(now-(game.ball['lastFlip'+f.side]||0)>180){
-      game.ball['lastFlip'+f.side]=now;
-      Body.setVelocity(game.ball,{x:game.ball.velocity.x+(f.side==='left'?2.2:-2.2),y:-Math.max(9,Math.abs(game.ball.velocity.y)+3)});
-     }
-    }
-   }
    if(game.ball.position.y>548||game.ball.position.x<0||game.ball.position.x>W)loseLife('공을 놓쳤어.');
   }
   if(game.monsterY>394&&!game.ended)loseLife('몬스터가 배수구까지 내려왔어.');
@@ -177,12 +169,27 @@ function tick(now){
 }
 function draw(){
  if(!game)return;
- ctx.clearRect(0,0,W,H);ctx.fillStyle='#edf0e9';ctx.fillRect(0,0,W,H);
- ctx.strokeStyle='#b5c0b1';ctx.lineWidth=2;ctx.lineCap='round';ctx.beginPath();
- ctx.moveTo(18,20);ctx.lineTo(18,370);ctx.lineTo(94,474);ctx.moveTo(342,20);ctx.lineTo(342,370);ctx.lineTo(266,474);ctx.moveTo(18,20);ctx.lineTo(342,20);ctx.stroke();
- ctx.setLineDash([3,5]);ctx.strokeStyle='#c5cdbf';ctx.beginPath();ctx.moveTo(28,394);ctx.lineTo(332,394);ctx.stroke();ctx.setLineDash([]);
- ctx.fillStyle='#87917f';ctx.font='10px system-ui';ctx.textAlign='left';ctx.fillText('DANGER',29,388);
- for(const p of bumpersSpec){ctx.beginPath();ctx.arc(p.x,p.y,p.r+3,0,Math.PI*2);ctx.fillStyle='#dfe5da';ctx.fill();ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle='#a8b49f';ctx.fill();ctx.strokeStyle='#899783';ctx.lineWidth=1;ctx.stroke();ctx.beginPath();ctx.arc(p.x-5,p.y-6,3,0,Math.PI*2);ctx.fillStyle='#f6f3ed';ctx.fill()}
+ ctx.clearRect(0,0,W,H);ctx.fillStyle='#e9eee5';ctx.fillRect(0,0,W,H);
+ ctx.fillStyle='#f1f3ed';ctx.fillRect(14,14,332,512);
+ ctx.strokeStyle='#84917f';ctx.lineWidth=3;ctx.lineCap='round';ctx.beginPath();
+ ctx.moveTo(16,16);ctx.lineTo(288,16);ctx.moveTo(16,16);ctx.lineTo(16,352);ctx.lineTo(82,420);ctx.moveTo(344,16);ctx.lineTo(344,352);ctx.lineTo(278,420);ctx.stroke();
+ ctx.strokeStyle='#9aa692';ctx.lineWidth=2;ctx.beginPath();
+ ctx.moveTo(294,82);ctx.lineTo(294,450);ctx.moveTo(296,82);ctx.lineTo(310,64);ctx.lineTo(338,50);
+ ctx.moveTo(76,420);ctx.lineTo(112,468);ctx.moveTo(284,420);ctx.lineTo(248,468);ctx.stroke();
+ ctx.fillStyle='#f7f5ef';ctx.fillRect(300,86,40,364);ctx.strokeStyle='#aeb9a8';ctx.lineWidth=1;ctx.strokeRect(300,86,40,364);
+ ctx.fillStyle='#7f8b78';ctx.font='8px system-ui';ctx.textAlign='center';ctx.fillText('SHOOTER LANE',320,101);
+ ctx.strokeStyle='#899581';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(320,461);ctx.lineTo(320,490-game.plungerPull*14);ctx.stroke();
+ ctx.strokeStyle='#9da995';ctx.lineWidth=1;ctx.beginPath();for(let y=473;y<497-game.plungerPull*12;y+=5)ctx.lineTo(y%2?314:326,y);ctx.stroke();
+ ctx.fillStyle='#6d7968';ctx.fillRect(309,496-game.plungerPull*14,22,5);
+ for(const s of slingshotSpec){ctx.beginPath();ctx.moveTo(s.a.x,s.a.y);ctx.lineTo(s.b.x,s.b.y);ctx.lineTo(s.c.x,s.c.y);ctx.closePath();ctx.fillStyle='#d9dfd3';ctx.fill();ctx.strokeStyle='#8b9983';ctx.lineWidth=2;ctx.stroke();}
+ ctx.fillStyle='#768370';ctx.font='8px system-ui';ctx.textAlign='center';ctx.fillText('DRAIN',180,517);
+ for(const p of bumpersSpec){
+  const body=game.bumpers.find(b=>Math.abs(b.position.x-p.x)<1&&Math.abs(b.position.y-p.y)<1);
+  const hot=body&&game.bumperFlash.get(body)>performance.now();
+  ctx.beginPath();ctx.arc(p.x,p.y,p.r+4,0,Math.PI*2);ctx.fillStyle=hot?'#f6d7a7':'#dfe5da';ctx.fill();
+  ctx.beginPath();ctx.arc(p.x,p.y,p.r,0,Math.PI*2);ctx.fillStyle=hot?'#d5ad70':'#a8b49f';ctx.fill();ctx.strokeStyle='#74816f';ctx.lineWidth=1.5;ctx.stroke();
+  ctx.beginPath();ctx.arc(p.x-5,p.y-6,3,0,Math.PI*2);ctx.fillStyle='#f6f3ed';ctx.fill();
+ }
  if(game.monster){
   const x=game.monster.position.x,y=game.monster.position.y,g=ctx.createRadialGradient(x-6,y-8,2,x,y,21);
   g.addColorStop(0,'#e7d8b8');g.addColorStop(.6,'#c6a978');g.addColorStop(1,'#96855f');
