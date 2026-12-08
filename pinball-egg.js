@@ -11,26 +11,37 @@ const engine=Engine.create({enableSleeping:false,gravity:{x:0,y:1,scale:.001}});
 engine.positionIterations=8;engine.velocityIterations=6;
 const world=engine.world;
 let game=null,raf=0,last=0,leftHeld=false,rightHeld=false;
-const bumpersSpec=[{x:92,y:160,r:18},{x:265,y:194,r:19},{x:178,y:270,r:20},{x:105,y:342,r:15},{x:255,y:342,r:15}];
-function seg(x1,y1,x2,y2,t,label){
+const bumpersSpec=[{x:78,y:150,r:19},{x:179,y:118,r:20},{x:250,y:180,r:19},{x:112,y:248,r:16},{x:226,y:270,r:16}];
+const slingshotSpec=[{a:{x:25,y:348},b:{x:78,y:402},c:{x:93,y:356}},{a:{x:335,y:348},b:{x:282,y:402},c:{x:267,y:356}}];
+function seg(function seg(x1,y1,x2,y2,t,label){
  const dx=x2-x1,dy=y2-y1,len=Math.hypot(dx,dy);
  return Bodies.rectangle((x1+x2)/2,(y1+y2)/2,len,t,{isStatic:true,label,angle:Math.atan2(dy,dx),friction:0,restitution:.82});
 }
 function addTable(){
  const walls=[
-  Bodies.rectangle(8,270,18,540,{isStatic:true,label:'wall',friction:0,restitution:.88}),
-  Bodies.rectangle(352,270,18,540,{isStatic:true,label:'wall',friction:0,restitution:.88}),
-  Bodies.rectangle(180,8,360,18,{isStatic:true,label:'wall',friction:0,restitution:.88}),
-  seg(18,370,94,474,12,'rail'),seg(342,370,266,474,12,'rail')
+  Bodies.rectangle(8,270,16,540,{isStatic:true,label:'wall',friction:0,restitution:.88}),
+  Bodies.rectangle(352,270,16,540,{isStatic:true,label:'wall',friction:0,restitution:.88}),
+  Bodies.rectangle(150,8,276,16,{isStatic:true,label:'wall',friction:0,restitution:.88}),
+  seg(294,82,294,450,9,'shooter-rail'),
+  seg(17,352,82,420,10,'outlane-rail'),
+  seg(343,352,278,420,10,'outlane-rail'),
+  seg(76,420,112,468,8,'inlane-rail'),
+  seg(284,420,248,468,8,'inlane-rail'),
+  seg(25,348,78,402,10,'slingshot'),
+  seg(78,402,93,356,10,'slingshot'),
+  seg(335,348,282,402,10,'slingshot'),
+  seg(282,402,267,356,10,'slingshot'),
+  seg(296,82,310,64,7,'shooter-guide'),
+  seg(310,64,338,50,7,'shooter-guide')
  ];
- const bumpers=bumpersSpec.map((p,i)=>Bodies.circle(p.x,p.y,p.r,{isStatic:true,label:'bumper',friction:0,restitution:1.12,render:{fillStyle:'#a8b49f'}}));
+ const bumpers=bumpersSpec.map(p=>Bodies.circle(p.x,p.y,p.r,{isStatic:true,label:'bumper',friction:0,restitution:1.05}));
  const flippers=[
-  {side:'left',pivot:{x:96,y:476},len:78,rest:.20,active:-.56,angle:.20},
-  {side:'right',pivot:{x:264,y:476},len:78,rest:Math.PI-.20,active:Math.PI+.56,angle:Math.PI-.20}
+  {side:'left',pivot:{x:105,y:472},len:86,rest:-.17,active:-.72,angle:-.17},
+  {side:'right',pivot:{x:255,y:472},len:86,rest:Math.PI+.17,active:Math.PI+.72,angle:Math.PI+.17}
  ];
  for(const f of flippers){
   const cx=f.pivot.x+Math.cos(f.angle)*f.len/2,cy=f.pivot.y+Math.sin(f.angle)*f.len/2;
-  f.body=Bodies.rectangle(cx,cy,f.len,12,{isStatic:true,label:'flipper-'+f.side,friction:0,restitution:.7});
+  f.body=Bodies.rectangle(cx,cy,f.len,13,{isStatic:true,label:'flipper-'+f.side,friction:0,restitution:.86});
   Body.setAngle(f.body,f.angle);
  }
  World.add(world,[...walls,...bumpers,...flippers.map(f=>f.body)]);
